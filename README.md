@@ -1,68 +1,40 @@
-# Streaming-KokoroJS
+# Voice Studio AI
 
-## About
-Unlimited text-to-speech using [Kokoro-JS](https://github.com/hexgrad/kokoro), 100% local, 100% open source
+Free text-to-speech web app: **Tamil, Hindi, English and 40+ more languages**, with voice, speed and pitch controls and MP3 / WAV download.
 
-## Online Demo (that does not send any user text data to any server.)
-[https://rhulha.github.io/StreamingKokoroJS/](https://rhulha.github.io/StreamingKokoroJS/)
+Two engines:
 
-## Overview
+| Engine | Languages | Output | Where it runs |
+|---|---|---|---|
+| **Cloud neural voices** (default) | 140+ locales incl. Tamil (India, Sri Lanka, Malaysia, Singapore), Hindi, English (14 regions) and many more | MP3 | A Vercel Python serverless function (`api/tts.py`) using [edge-tts](https://github.com/rany2/edge-tts). No API key, no account. |
+| **On-device Kokoro** | English (American and British voices) | WAV | Entirely in your browser (WebGPU, or WASM on CPU) using [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M). Text never leaves your device. |
 
-Streaming-Kokoro is a web-based text-to-speech application that leverages the Kokoro-82M model to generate high-quality speech audio entirely in the browser. The application runs completely in the browser without requiring any server-side processing or API calls, ensuring privacy and offline functionality.
+## Credits and licences
 
-## Features
+This project is a fork of **[rhulha/StreamingKokoroJS](https://github.com/rhulha/StreamingKokoroJS)** by Rene Hulha, licensed under the **Apache License 2.0** (see `LICENSE`). The in-browser Kokoro engine (`worker.js`, `kokoro.js`, `phonemize.js`, `semantic-split.js`, `voices.js`, bundled `transformers.min.js` and `phonemizer.min.js`) comes from that project. The original streaming-to-speakers / save-to-disk UI was replaced by the new interface, the cloud engine and a download-anywhere workflow.
 
-- **100% Client-Side Processing**: All text-to-speech conversion happens locally in your browser
-- **WebGPU Acceleration**: Automatically uses WebGPU for faster processing when available, with WASM fallback
-- **Streaming Audio Generation**: Processes text in chunks and streams audio as it's generated
-- **Smart Text Chunking**: Intelligently splits text to maintain natural speech patterns
-- **Multiple Voice Styles**: Supports various voice styles for different languages
-- **Audio Download**: Save generated audio to disk
-- **Fully Open Source**: Every component is open source and freely available
+- Kokoro-82M model by [hexgrad](https://github.com/hexgrad/kokoro) (Apache-2.0), ONNX build by onnx-community.
+- [edge-tts](https://github.com/rany2/edge-tts) by rany2 (LGPL-3.0), used unmodified as a dependency.
+- Transformers.js by Hugging Face (Apache-2.0).
 
-## Technical Details
+## Run locally
 
-- Uses the Kokoro-82M-v1.0-ONNX model (~300MB, cached after first load)
-- Employs Web Workers for non-blocking UI during speech generation
-- Automatically detects hardware capabilities and selects optimal processing mode:
-  - WebGPU acceleration on compatible browsers/devices
-  - WebAssembly (WASM) fallback on other devices
-- Sample rate: 24kHz for high-quality audio output
-
-## Getting Started
-
-1. Clone this repository
-2. Serve the files using a local web server
-3. Open the application in a modern browser (Chrome/Edge recommended for WebGPU support)
-4. Enter or paste text into the text area
-5. Click "Play" to stream the audio or "Download" to save it to disk
-
-## Local Model
-
-The application can use a local model instead of downloading from HuggingFace. Example:
-
-```
-if (self.location.hostname === "localhost") {
-  env.allowLocalModels = true;
-  model_id = "./my_model/";
-}
+```bash
+git clone https://github.com/Rameshsubiramani/voice-studio-ai && cd voice-studio-ai
+pip install edge-tts
+# static files + the API route
+python -m http.server 8000      # on-device engine only
+# or:  npm i -g vercel && vercel dev      # both engines
 ```
 
-## Model Information
+## Deploy to Vercel
 
-This project uses the [Kokoro-82M-v1.0-ONNX](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX) model from Hugging Face, which provides high-quality text-to-speech capabilities in a relatively compact package suitable for browser-based applications.
+Import the repo in Vercel (framework preset "Other"). `requirements.txt` and `vercel.json` are all that is needed; there is no build step and no environment variable.
 
-## Browser Compatibility
+## Known limits
 
-- **Recommended**: Chromium-based browsers with WebGPU support (Chrome, Edge, etc.)
-- **Compatible**: Any modern browser with WebAssembly support. (FireFox seems not to work at the moment.)
-
-## License
-
-This project is open source under the Apache 2 License.
-
-## Acknowledgments
-
-- [Kokoro](https://github.com/hexgrad/kokoro)  is an open-weight TTS model with 82 million parameters.
-- [Hugging Face Transformers.js](https://huggingface.co/docs/transformers.js) for the browser-based ML framework
-- [Kokoro-82M Model](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX) for the TTS capabilities
+- Cloud voices rely on Microsoft's unofficial read-aloud service via `edge-tts`. It is free and needs no key but has no SLA and can change or rate-limit without notice. Your text is sent to that service through the server.
+- The cloud route accepts up to 3,000 characters per request; the page splits long text automatically (about 20,000 characters total).
+- Kokoro has no Tamil or Hindi support in the browser (its in-browser phonemizer is English only), so those use the cloud engine.
+- First use of the on-device engine downloads the model (about 90 MB on WASM, about 300 MB on WebGPU). WebGPU needs a recent Chrome or Edge; other browsers fall back to slower CPU/WASM.
+- Voice cloning is not included.
