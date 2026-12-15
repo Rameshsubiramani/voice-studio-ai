@@ -17,6 +17,16 @@ This project is a fork of **[rhulha/StreamingKokoroJS](https://github.com/rhulha
 - [edge-tts](https://github.com/rany2/edge-tts) by rany2 (LGPL-3.0), used unmodified as a dependency.
 - Transformers.js by Hugging Face (Apache-2.0).
 
+## Story / Podcast mode (NotebookLM-style audio)
+
+Paste a story, article or notes (or upload a .txt / .pdf) and get a single MP3 with a **male** and a **female** voice:
+
+- **AI hosts** - a free LLM (server-side, `api/script.py`) turns the source into a two-host conversation in the chosen language (English, Tamil, Hindi, Telugu, Malayalam, Kannada, Bengali, Marathi, Gujarati, Spanish, French, German). Providers are tried in order: `GROQ_API_KEY` and `GEMINI_API_KEY` (optional, both have free tiers, set as Vercel environment variables) and then best-effort keyless endpoints (Pollinations, LLM7). Keyless endpoints are rate limited and can be down; when none responds the page says so and you can use the two modes below.
+- **Narrate as-is** - no AI: paragraphs (or sentences) alternate between the male and female voice; text in quotation marks goes to the other voice.
+- **Manual script** - write lines as `Male: ...` / `Female: ...`, `A:` / `B:`, or custom names (first name = male voice, second = female).
+
+The script is editable before audio is generated. Each line is synthesised with edge-tts (3 in parallel), joined in the browser with short silent MP3 frames as pauses, and played with the currently spoken line highlighted.
+
 ## Run locally
 
 ```bash

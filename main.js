@@ -1,4 +1,5 @@
 import { VOICES as KOKORO_VOICES } from "./voices.js";
+import { initStory } from "./story.js";
 
 const $ = (id) => document.getElementById(id);
 const SAMPLES = {
@@ -189,6 +190,8 @@ function addResult(blob, ext, label, text) {
 function setEngine(e) {
   engine = e;
   document.querySelectorAll(".tab").forEach((t) => { const on = t.dataset.engine === e; t.classList.toggle("active", on); t.setAttribute("aria-selected", on); });
+  $("std-panel").hidden = e === "story";
+  $("story-panel").hidden = e !== "story";
   $("cloud-controls").hidden = e !== "cloud";
   $("local-controls").hidden = e !== "local";
   $("samples").hidden = e !== "cloud";
@@ -221,6 +224,7 @@ $("generate").addEventListener("click", async () => {
 });
 
 fillKokoroVoices();
+initStory().catch((e) => console.error("story init", e));
 $("text").value = SAMPLES["ta-IN"];
 updateCount();
 loadCloudVoices().catch((e) => setStatus("Could not load voice list: " + e.message, "err"));

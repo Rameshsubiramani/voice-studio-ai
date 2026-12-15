@@ -5,6 +5,9 @@
   "functions": {
     "api/tts.py": {
       "maxDuration": 60
+    },
+    "api/script.py": {
+      "maxDuration": 60
     }
   },
   "headers": [

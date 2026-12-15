@@ -19,9 +19,11 @@
   <section class="card">
     <div class="tabs" role="tablist" aria-label="Speech engine">
       <button id="tab-cloud" role="tab" aria-selected="true" class="tab active" data-engine="cloud">Cloud neural voices<small>Tamil, Hindi, English + more &middot; MP3</small></button>
+      <button id="tab-story" role="tab" aria-selected="false" class="tab" data-engine="story">Story / Podcast<small>Male + female hosts &middot; AI or manual &middot; MP3</small></button>
       <button id="tab-local" role="tab" aria-selected="false" class="tab" data-engine="local">On-device Kokoro<small>English &middot; private &middot; WAV</small></button>
     </div>
 
+    <div id="std-panel">
     <div class="samples" id="samples">
       Try a sample:
       <button class="chip" data-lang="ta-IN">தமிழ்</button>
@@ -51,6 +53,57 @@
       <span id="status" role="status" aria-live="polite"></span>
     </div>
     <div class="progress" id="progress" hidden><div id="bar"></div></div>
+    </div>
+
+    <div id="story-panel" hidden>
+      <p class="note" id="s-hint"></p>
+      <div class="modes" role="radiogroup" aria-label="Script mode">
+        <label><input type="radio" name="s-mode" value="ai" checked> AI hosts (male + female conversation)</label>
+        <label><input type="radio" name="s-mode" value="narrate"> Narrate as-is (no AI)</label>
+        <label><input type="radio" name="s-mode" value="manual"> Manual script</label>
+      </div>
+
+      <div id="s-source-wrap">
+        <label for="s-source" class="lbl">Source story / article / notes <span id="s-count" class="muted">0 characters</span></label>
+        <textarea id="s-source" rows="7" placeholder="Paste your story here, or upload a .txt / .pdf file..."></textarea>
+        <div class="actions small">
+          <label class="filebtn">Upload .txt or .pdf <input id="s-file" type="file" accept=".txt,.md,.pdf,text/plain,application/pdf" hidden></label>
+          <button id="s-sample" class="chip" type="button">Insert sample story</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field"><label for="s-lang">Language</label><select id="s-lang"></select></div>
+        <div class="field"><label for="s-male">Male voice</label><select id="s-male"></select></div>
+        <div class="field"><label for="s-female">Female voice</label><select id="s-female"></select></div>
+        <div class="field" id="s-ai-opts"><label for="s-style">AI style</label>
+          <select id="s-style"><option value="podcast">Discussion (audio overview)</option><option value="retell">Retell the story</option></select></div>
+        <div class="field" id="s-narr-opts" hidden><label for="s-split">Alternate voices by</label>
+          <select id="s-split"><option value="paragraph">Paragraph</option><option value="sentence">Sentence</option></select></div>
+        <div class="field"><label for="s-rate">Speed <span id="s-rate-val">+0%</span></label><input id="s-rate" type="range" min="-50" max="100" step="5" value="0"></div>
+        <div class="field"><label for="s-pause">Pause between speakers <span id="s-pause-val">400 ms</span></label><input id="s-pause" type="range" min="0" max="1500" step="50" value="400"></div>
+      </div>
+
+      <div class="actions"><button id="s-create" class="secondary" type="button">Write script with AI</button></div>
+
+      <label for="s-script" class="lbl" style="margin-top:14px">Script (editable) <span class="muted">one line per turn, e.g. "Male: ..." / "Female: ..."</span></label>
+      <textarea id="s-script" rows="10" placeholder="Your script appears here. You can edit any line before generating audio."></textarea>
+      <p class="note" id="s-map"></p>
+
+      <div class="actions">
+        <button id="s-generate" class="primary" type="button">Generate two-voice audio</button>
+        <span id="s-status" role="status" aria-live="polite"></span>
+      </div>
+      <div class="progress" id="s-progress" hidden><div id="s-bar"></div></div>
+
+      <div id="s-result" hidden>
+        <h2 style="margin-top:18px">Your story audio</h2>
+        <div class="meta"><span id="s-meta"></span><a id="s-download" class="dl" href="#" data-testid="story-download">Download MP3</a></div>
+        <audio id="s-audio" controls preload="metadata" style="width:100%"></audio>
+        <ol id="s-transcript" class="transcript"></ol>
+      </div>
+    </div>
+
   </section>
 
   <section class="card" id="results-card" hidden>
