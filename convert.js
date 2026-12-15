@@ -128,7 +128,8 @@ function extOf(blob) {
 
 // Decode arbitrary audio/video files to a mono WAV (used for voice-clone references).
 export async function fileToMonoWav(file, { sampleRate = 24000, maxSeconds = 30, onStatus = () => {} } = {}) {
-  const ext = (file.name.split(".").pop() || "").toLowerCase();
+  const tm = /(webm|ogg|mp4|mpeg|wav|x-m4a|aac|flac)/.exec(file.type || "");
+  const ext = ((file.name || "").includes(".") ? file.name.split(".").pop() : tm ? ({ mpeg: "mp3", "x-m4a": "m4a" }[tm[1]] || tm[1]) : "bin").toLowerCase();
   let method = "browser";
   try {
     const d = await decodeNative(file);
