@@ -52,3 +52,4 @@ footer a{color:#a5b4fc}
 .transcript li.playing{background:#1b2350;border-color:var(--acc)}
 .badge{flex:none;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;margin-top:2px}
 .badge.male{background:#1e3a8a;color:#bfdbfe}.badge.female{background:#831843;color:#fbcfe8}
+.check{display:flex;gap:6px;align-items:flex-start;color:var(--txt)!important;font-size:.9rem!important}

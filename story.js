@@ -91,6 +91,31 @@ export function narrateScript(source, byParagraph = true) {
   return out.slice(0, 80);
 }
 
+
+const CONV = {
+  en: { intro: ["Hi everyone, and welcome! Today we have a story to share.", "Sounds great. Go ahead, I am all ears."],
+        react: ["Hmm, interesting.", "Oh wow, I did not expect that.", "Right, and then?", "That is a powerful moment.", "I see. Please go on."],
+        outro: ["And that is the end of our story. Thank you for listening!", "Thanks everyone, see you next time."] },
+  ta: { intro: ["அனைவருக்கும் வணக்கம்! இன்று உங்களுக்காக ஒரு கதை சொல்கிறேன்.", "சரி, கேட்கத் தயாராக இருக்கிறேன். தொடங்குங்கள்!"],
+        react: ["ஓ, அப்படியா?", "சுவாரசியமாக இருக்கிறதே!", "அடடே, பிறகு என்ன நடந்தது?", "ஆமாம், புரிகிறது. தொடருங்கள்.", "மிகவும் அருமை."],
+        outro: ["இதுவே இன்றைய கதை. கேட்டதற்கு நன்றி!", "மீண்டும் சந்திப்போம், நன்றி!"] },
+  hi: { intro: ["सभी को नमस्कार! आज हम आपके लिए एक कहानी लाए हैं।", "बहुत बढ़िया, शुरू कीजिए, मैं सुन रहा हूँ।"],
+        react: ["अच्छा, फिर क्या हुआ?", "वाह, यह तो दिलचस्प है!", "हम्म, समझ गया। आगे बताइए।", "सचमुच, बहुत असरदार बात है।", "अरे वाह!"],
+        outro: ["यह थी आज की कहानी। सुनने के लिए धन्यवाद!", "फिर मिलेंगे, नमस्कार!"] },
+};
+export function conversationalize(lines, lang) {
+  const c = CONV[lang]; if (!c) return lines;
+  const out = [{ key: "female", text: c.intro[0] }, { key: "male", text: c.intro[1] }];
+  let sinceReact = 0, r = 0;
+  for (const l of lines) {
+    out.push(l.quote ? l : { ...l, key: "female" });
+    sinceReact++;
+    if (!l.quote && sinceReact >= 3) { out.push({ key: "male", text: c.react[r++ % c.react.length] }); sinceReact = 0; }
+  }
+  out.push({ key: "female", text: c.outro[0] }, { key: "male", text: c.outro[1] });
+  return out;
+}
+
 // ---------- audio ----------
 const silenceFrame = Uint8Array.from(atob(SILENCE_FRAME_B64), (c) => c.charCodeAt(0));
 function silenceBlob(ms) {
@@ -240,6 +265,7 @@ function updateMode() {
   $("s-source-wrap").hidden = m === "manual";
   $("s-ai-opts").hidden = m !== "ai";
   $("s-narr-opts").hidden = m !== "narrate";
+  $("s-conv-wrap").hidden = m !== "narrate" || !CONV[$("s-lang").value];
   $("s-create").hidden = m === "manual";
   $("s-create").textContent = m === "ai" ? "Write script with AI" : "Split into script";
   $("s-hint").textContent = m === "ai" ? "A free AI writer turns your source into a conversation between a male and a female host, in the language chosen above."
@@ -257,7 +283,8 @@ async function createScript() {
   if (src.length < 20) { status("Paste a story or notes first (at least 20 characters).", "err"); return; }
   const m = mode();
   if (m === "narrate") {
-    const lines = narrateScript(src, $("s-split").value === "paragraph");
+    let lines = narrateScript(src, $("s-split").value === "paragraph");
+    if ($("s-conv").checked && CONV[$("s-lang").value]) lines = conversationalize(lines.map((l) => (l.quote ? { ...l, key: "male" } : l)), $("s-lang").value);
     if (!lines.length) { status("Could not split the text into lines.", "err"); return; }
     $("s-script").value = toScriptText(lines); status("Script ready: " + lines.length + " lines. Edit it if you like, then generate audio.", "ok"); return;
   }
@@ -280,7 +307,7 @@ export async function initStory() {
   const sel = $("s-lang");
   LANGS.forEach(([c, n]) => { const o = document.createElement("option"); o.value = c; o.textContent = n; sel.appendChild(o); });
   fillVoices(); updateMode();
-  sel.addEventListener("change", fillVoices);
+  sel.addEventListener("change", () => { fillVoices(); updateMode(); });
   document.querySelectorAll("input[name=s-mode]").forEach((r) => r.addEventListener("change", updateMode));
   $("s-source").addEventListener("input", updateSourceCount);
   $("s-file").addEventListener("change", (e) => loadFile(e.target.files[0]));
