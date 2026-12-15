@@ -1,3 +1,4 @@
+import { fileToMonoWav, decodeNative, attachFormatPicker } from "./convert.js";
 // Voice Clone tab: reference sample + text -> speech in that voice.
 // The browser talks directly to free public Hugging Face Spaces through the Gradio API, so the audio
 // never passes through (or is stored on) this site's server, and quotas are per visitor, not shared.
@@ -40,18 +41,14 @@ function wavFromFloat32(x, sr) {
   return new Blob([buf], { type: "audio/wav" });
 }
 async function normalizeReference(blobOrFile) {
-  const ac = new (window.AudioContext || window.webkitAudioContext)();
+  // Any common audio or video file: the browser decodes what it can, ffmpeg.wasm handles the rest.
+  const conv = await fileToMonoWav(blobOrFile, { sampleRate: SR, maxSeconds: 120, onStatus: (m) => status(m) });
   let decoded;
-  try { decoded = await ac.decodeAudioData(await blobOrFile.arrayBuffer()); }
-  catch { throw new Error("This audio file could not be decoded. Try WAV, MP3, M4A or a browser recording."); }
-  finally { ac.close(); }
+  try { decoded = await decodeNative(conv.blob); } catch { throw new Error("Could not read audio from this file."); }
   const dur = decoded.duration;
   if (dur < MIN_REF_S) throw new Error("Sample is only " + dur.toFixed(1) + " s. Use about 5-15 s of clear speech.");
   const keep = Math.min(dur, MAX_REF_S);
-  const off = new OfflineAudioContext(1, Math.round(keep * SR), SR);
-  const src = off.createBufferSource(); src.buffer = decoded; src.connect(off.destination); src.start(0);
-  const rendered = await off.startRendering();
-  const x = rendered.getChannelData(0);
+  const x = decoded.getChannelData(0).slice(0, Math.round(keep * SR));
   // quality checks: clipping and level
   let peak = 0, clip = 0, sum = 0; for (let i = 0; i < x.length; i++) { const a = Math.abs(x[i]); if (a > peak) peak = a; if (a > 0.99) clip++; sum += x[i] * x[i]; }
   const rms = Math.sqrt(sum / x.length);
@@ -59,7 +56,7 @@ async function normalizeReference(blobOrFile) {
   if (rms < 0.01) warnings.push("The sample is very quiet.");
   if (clip / x.length > 0.01) warnings.push("The sample is clipping (too loud).");
   if (dur > MAX_REF_S) warnings.push("Sample is " + dur.toFixed(0) + " s long; only the first " + MAX_REF_S + " s are used" + ($("c-reftext").value.trim() ? " and your transcript may not match, so it will be ignored." : "."));
-  return { blob: wavFromFloat32(x, SR), seconds: keep, trimmed: dur > MAX_REF_S, warnings };
+  return { blob: wavFromFloat32(x, SR), seconds: keep, trimmed: dur > MAX_REF_S, warnings, method: conv.method };
 }
 async function setReference(blobOrFile, label) {
   try {
@@ -69,7 +66,7 @@ async function setReference(blobOrFile, label) {
     if (refUrl) URL.revokeObjectURL(refUrl);
     refUrl = URL.createObjectURL(refBlob);
     $("c-ref-audio").src = refUrl; $("c-ref-wrap").hidden = false;
-    $("c-ref-info").textContent = label + " \u00b7 " + r.seconds.toFixed(1) + " s" + (r.warnings.length ? " \u00b7 " + r.warnings.join(" ") : "");
+    $("c-ref-info").dataset.decoder = r.method; $("c-ref-info").textContent = label + " \u00b7 " + r.seconds.toFixed(1) + " s" + (r.warnings.length ? " \u00b7 " + r.warnings.join(" ") : "");
     status("Sample ready.", "ok"); updateButtons();
   } catch (e) { refBlob = null; $("c-ref-wrap").hidden = true; status(e.message || String(e), "err"); updateButtons(); }
 }
@@ -197,7 +194,7 @@ function showOutput(blob, provider, secs) {
   outUrl = URL.createObjectURL(blob);
   $("c-out-wrap").hidden = false;
   const a = $("c-out-audio"); a.src = outUrl;
-  const dl = $("c-download"); dl.href = outUrl; dl.download = "cloned-voice.wav"; dl.textContent = "Download WAV";
+  const dl = $("c-download"); dl.href = outUrl; dl.download = "cloned-voice.wav";
   $("c-out-info").textContent = "Engine: " + provider + " \u00b7 " + (blob.size / 1024).toFixed(0) + " KB \u00b7 generated in " + secs.toFixed(1) + " s";
   a.addEventListener("loadedmetadata", () => { $("c-out-info").textContent = "Engine: " + provider + " \u00b7 " + a.duration.toFixed(1) + " s audio \u00b7 " + (blob.size / 1024).toFixed(0) + " KB \u00b7 generated in " + secs.toFixed(1) + " s"; }, { once: true });
 }
@@ -212,5 +209,6 @@ export function initClone() {
   $("c-consent").addEventListener("change", updateButtons);
   $("c-text").addEventListener("input", updateButtons);
   $("c-generate").addEventListener("click", generate);
+  attachFormatPicker($("c-download"), "wav", "cloned-voice");
   updateButtons();
 }

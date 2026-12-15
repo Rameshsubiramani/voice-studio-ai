@@ -1,6 +1,7 @@
 import { VOICES as KOKORO_VOICES } from "./voices.js";
 import { initStory } from "./story.js";
 import { initClone } from "./clone.js";
+import { attachFormatPicker, cleanMp3 } from "./convert.js";
 
 const $ = (id) => document.getElementById(id);
 const SAMPLES = {
@@ -98,7 +99,7 @@ async function generateCloud(text) {
       res = null;
     }
     if (!res || !res.ok) throw lastErr || new Error("Request failed");
-    blobs.push(await res.blob());
+    blobs.push(chunks.length > 1 ? await cleanMp3(await res.blob()) : await res.blob());
   }
   setProgress(1);
   const blob = new Blob(blobs, { type: "audio/mpeg" });
@@ -179,6 +180,7 @@ function addResult(blob, ext, label, text) {
   const a = document.createElement("a"); a.className = "dl"; a.href = url; a.download = `voice-studio-${++counter}.${ext}`; a.textContent = "Download " + ext.toUpperCase();
   a.dataset.testid = "download";
   meta.append(l, a);
+  attachFormatPicker(a, ext, "voice-studio");
   const audio = document.createElement("audio"); audio.controls = true; audio.src = url; audio.preload = "metadata";
   const p = document.createElement("div"); p.className = "muted"; p.textContent = text.length > 90 ? text.slice(0, 90) + "..." : text;
   li.append(meta, audio, p);

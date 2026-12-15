@@ -65,9 +65,10 @@
       <label class="check consent"><input type="checkbox" id="c-consent"> <span>This is my own voice, or I have the speaker's explicit permission to clone it.</span></label>
 
       <h2 style="margin-top:14px">1. Reference sample (about 5-15 seconds of clear speech)</h2>
+      <p class="note">Any common audio (MP3, WAV, M4A, AAC, OGG, OPUS, FLAC, WEBM, AMR, WMA, AIFF, CAF) or a video file (MP4, MOV, MKV, 3GP; the audio track is used).</p>
       <div class="actions small">
         <button id="c-record" class="secondary" type="button">Record from microphone</button>
-        <label class="filebtn">Upload audio file <input id="c-file" type="file" accept="audio/*" hidden></label>
+        <label class="filebtn">Upload audio or video file <input id="c-file" type="file" accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.ogg,.oga,.opus,.flac,.webm,.amr,.awb,.wma,.aif,.aiff,.aifc,.caf,.mp4,.m4v,.mov,.mkv,.3gp,.3g2" hidden></label>
       </div>
       <div id="c-ref-wrap" hidden>
         <p class="note" id="c-ref-info"></p>

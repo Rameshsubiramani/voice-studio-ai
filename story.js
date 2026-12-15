@@ -1,6 +1,7 @@
+import { attachFormatPicker, cleanMp3 } from "./convert.js";
 // Story / Podcast mode: source text -> two-host (male + female) script -> single MP3.
 const $ = (id) => document.getElementById(id);
-const SILENCE_FRAME_B64 = "//NkxHwAAANIAAAAAFVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV"; // one silent MPEG-2 L3 frame: 24 kHz, mono, 48 kbps = 144 bytes = 24 ms
+const SILENCE_FRAME_B64 = "//NkxAAAAANIAAAAAExBTUUzLjEwMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"; // one silent MPEG-2 L3 frame: 24 kHz, mono, 48 kbps = 144 bytes = 24 ms
 const FRAME_MS = 24;
 const BYTES_PER_SEC = 6000; // 48 kbps CBR, same as edge-tts output
 
@@ -140,7 +141,7 @@ async function ttsPart(text, voice, rate) {
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       const res = await fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, voice, rate, pitch: "+0Hz" }) });
-      if (res.ok) { const b = await res.blob(); if (b.size < 500) throw new Error("empty audio"); cache.set(key, b); return b; }
+      if (res.ok) { const b = await cleanMp3(await res.blob()); if (b.size < 500) throw new Error("empty audio"); cache.set(key, b); return b; }
       const j = await res.json().catch(() => ({}));
       lastErr = new Error(j.error || "Server error " + res.status);
       if (res.status < 500 && res.status !== 429) break;
@@ -316,6 +317,7 @@ export async function initStory() {
   $("s-script").addEventListener("input", () => showMapping(parseScript($("s-script").value).custom));
   $("s-create").addEventListener("click", createScript);
   $("s-generate").addEventListener("click", generateAudio);
+  attachFormatPicker($("s-download"), "mp3", "voice-studio-story");
   $("s-sample").addEventListener("click", () => {
     const l = $("s-lang").value;
     $("s-source").value = SAMPLE_STORIES[l] || SAMPLE_STORIES.en; updateSourceCount();
