@@ -20,6 +20,7 @@
     <div class="tabs" role="tablist" aria-label="Speech engine">
       <button id="tab-cloud" role="tab" aria-selected="true" class="tab active" data-engine="cloud">Cloud neural voices<small>Tamil, Hindi, English + more &middot; MP3</small></button>
       <button id="tab-story" role="tab" aria-selected="false" class="tab" data-engine="story">Story / Podcast<small>Male + female hosts &middot; AI or manual &middot; MP3</small></button>
+      <button id="tab-clone" role="tab" aria-selected="false" class="tab" data-engine="clone">Voice Clone<small>Your own voice &middot; Tamil, English, Hindi &middot; free</small></button>
       <button id="tab-local" role="tab" aria-selected="false" class="tab" data-engine="local">On-device Kokoro<small>English &middot; private &middot; WAV</small></button>
     </div>
 
@@ -53,6 +54,45 @@
       <span id="status" role="status" aria-live="polite"></span>
     </div>
     <div class="progress" id="progress" hidden><div id="bar"></div></div>
+    </div>
+
+
+    <div id="clone-panel" hidden>
+      <div class="warnbox" role="note">
+        <strong>Use responsibly.</strong> Only clone your own voice, or a voice you have the speaker's explicit permission to use.
+        Impersonating people, or using cloned voices for fraud, scams or deception, is not allowed. Do not upload recordings of celebrities or other people without consent.
+      </div>
+      <label class="check consent"><input type="checkbox" id="c-consent"> <span>This is my own voice, or I have the speaker's explicit permission to clone it.</span></label>
+
+      <h2 style="margin-top:14px">1. Reference sample (about 5-15 seconds of clear speech)</h2>
+      <div class="actions small">
+        <button id="c-record" class="secondary" type="button">Record from microphone</button>
+        <label class="filebtn">Upload audio file <input id="c-file" type="file" accept="audio/*" hidden></label>
+      </div>
+      <div id="c-ref-wrap" hidden>
+        <p class="note" id="c-ref-info"></p>
+        <audio id="c-ref-audio" controls style="width:100%"></audio>
+      </div>
+      <label for="c-reftext" class="lbl" style="margin-top:10px">Transcript of the sample <span class="muted">optional, but needed for Tamil/Indian-language engines to work best</span></label>
+      <textarea id="c-reftext" rows="2" placeholder="Type exactly what is said in the sample..."></textarea>
+
+      <h2 style="margin-top:14px">2. Text to speak <span id="c-count" class="muted"></span></h2>
+      <div class="row">
+        <div class="field"><label for="c-lang">Language of the new text</label><select id="c-lang"></select></div>
+        <div class="field wide"><label for="c-token">Hugging Face token <span class="muted">(optional, free account; raises the daily free GPU quota; kept only in this browser)</span></label>
+          <input id="c-token" type="password" autocomplete="off" placeholder="hf_..." class="textinput"></div>
+      </div>
+      <textarea id="c-text" rows="4" maxlength="300" placeholder="Type what the cloned voice should say..."></textarea>
+
+      <div class="actions"><button id="c-generate" class="primary" type="button">Generate in cloned voice</button><span id="c-status" role="status" aria-live="polite"></span></div>
+      <ul id="c-log" class="clog"></ul>
+
+      <div id="c-out-wrap" hidden>
+        <h2 style="margin-top:14px">Result</h2>
+        <div class="meta"><span id="c-out-info"></span><a id="c-download" class="dl" href="#" data-testid="clone-download">Download WAV</a></div>
+        <audio id="c-out-audio" controls style="width:100%"></audio>
+      </div>
+      <p class="note" style="margin-top:12px">How it works: your sample and text are sent straight from your browser to free public AI voice engines on Hugging Face Spaces (IndicF5, Chatterbox, F5-TTS, OmniVoice), with automatic fallback. This site never receives or stores them; the third-party Spaces may keep temporary files. Free anonymous use is limited to a few short clips per day per network and may queue.</p>
     </div>
 
     <div id="story-panel" hidden>

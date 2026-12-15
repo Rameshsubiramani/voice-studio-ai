@@ -27,6 +27,12 @@ Paste a story, article or notes (or upload a .txt / .pdf) and get a single MP3 w
 
 The script is editable before audio is generated. Each line is synthesised with edge-tts (3 in parallel), joined in the browser with short silent MP3 frames as pauses, and played with the currently spoken line highlighted.
 
+## Voice Clone tab
+
+Upload or record a 5-15 s sample of your own voice (or a voice you have explicit permission to use), optionally type its transcript, type up to 300 characters and get speech in that voice. A consent checkbox is required and nothing is stored by this site: the browser talks directly to free public Hugging Face Spaces over their Gradio HTTP API (credential-less `fetch`, which is what their CORS policy allows), so quotas are per visitor and Vercel function time limits do not apply.
+
+Engines (tried in order, automatic fallback): Tamil/Hindi/other Indian languages: IndicF5 (ai4bharat/IndicF5), then OmniVoice (k2-fsa/OmniVoice). English: Chatterbox (ResembleAI/Chatterbox), F5-TTS (mrfakename/E2-F5-TTS), then OmniVoice. Anonymous ZeroGPU use has a small daily quota per network; an optional free Hugging Face token (kept in the browser only) raises it. These Spaces are third-party and can be paused or changed at any time. Do not use cloned voices to impersonate or deceive people.
+
 ## Run locally
 
 ```bash

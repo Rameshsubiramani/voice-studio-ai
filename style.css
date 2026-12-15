@@ -53,3 +53,9 @@ footer a{color:#a5b4fc}
 .badge{flex:none;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;margin-top:2px}
 .badge.male{background:#1e3a8a;color:#bfdbfe}.badge.female{background:#831843;color:#fbcfe8}
 .check{display:flex;gap:6px;align-items:flex-start;color:var(--txt)!important;font-size:.9rem!important}
+.warnbox{background:#2a1b1b;border:1px solid #7f1d1d;color:#fecaca;border-radius:10px;padding:10px 12px;font-size:.9rem;margin-bottom:10px}
+.consent{background:#10183a;border:1px solid var(--acc);border-radius:10px;padding:10px 12px;font-size:1rem!important;font-weight:600}
+.textinput{width:100%;background:#0c1229;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+.secondary.recording{border-color:#ef4444;background:#3b1111}
+.clog{list-style:none;margin:8px 0 0;padding:0;font-size:.85rem;color:var(--mut);max-height:140px;overflow:auto}
+#clone-panel .meta{font-size:.85rem;color:var(--mut);margin:6px 0;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
