@@ -136,7 +136,7 @@ async function runProvider(key, opts, token) {
           else if (line.startsWith("data:")) {
             const payload = line.slice(5).trim();
             if (ev === "complete") return JSON.parse(payload);
-            if (ev === "error") { let msg = payload; try { msg = JSON.parse(payload); } catch {} throw new Error(msg || "The Space reported an error (no details)"); }
+            if (ev === "error") { let msg = payload; try { msg = JSON.parse(payload); } catch {} throw new Error(msg || "The Space reported an error with no details (usually its free GPU quota is used up)"); }
           }
         }
       }
