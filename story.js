@@ -88,7 +88,7 @@ export function narrateScript(source, byParagraph = true) {
     if (byParagraph) narrator++;
   }
   // merge consecutive same-speaker non-quote lines when they are very short
-  return out.slice(0, 80);
+  return out.slice(0, 120);
 }
 
 
@@ -154,7 +154,7 @@ async function generateAudio() {
   if (busy) return;
   const parsed = parseScript($("s-script").value);
   if (!parsed.lines.length) { status("The script is empty. Create one or type lines like \"Male: ...\" and \"Female: ...\".", "err"); return; }
-  if (parsed.lines.length > 80) { status("Script has " + parsed.lines.length + " lines; the limit is 80.", "err"); return; }
+  if (parsed.lines.length > 120) { status("Script has " + parsed.lines.length + " lines; the limit is 120.", "err"); return; }
   const voiceFor = { male: $("s-male").value, female: $("s-female").value };
   const rateVal = +$("s-rate").value; const rate = (rateVal >= 0 ? "+" : "") + rateVal + "%";
   const pauseMs = +$("s-pause").value;
