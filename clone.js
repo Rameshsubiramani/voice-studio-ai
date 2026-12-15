@@ -93,7 +93,9 @@ async function toggleRecord() {
 
 // ---------- Gradio HTTP API (plain fetch, no cookies: Hugging Face Spaces answer CORS only for credential-less requests) ----------
 function humanError(e) {
-  const m = String(e && (e.message || e.detail || e) || "unknown error");
+  let m = e && (e.message || e.detail || e);
+  if (m && typeof m === "object") { try { m = m.message || m.error || m.detail || JSON.stringify(m); } catch { m = "unknown error"; } if (typeof m === "object") m = JSON.stringify(m); }
+  m = String(m || "unknown error");
   if (/quota|runs limit|ZeroGPU/i.test(m)) return "free GPU quota used up (" + (m.match(/Try again in [\d:]+/i) || [""])[0] + ")";
   if (/queue is full|too many/i.test(m)) return "queue is full";
   if (/sleep|paused|starting|build/i.test(m)) return "the Space is waking up or paused";
