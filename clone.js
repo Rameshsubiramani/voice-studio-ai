@@ -197,7 +197,8 @@ export function humanError(e) {
   if (/sleep|paused|starting|building/i.test(m)) return { text: "the engine is waking up or paused", retry: true };
   if (/Failed to fetch|NetworkError|Load failed|network connection was lost|ERR_|terminated/i.test(m)) return { text: "network error (connection dropped or the phone screen locked)", retry: true };
   if (/timed out/i.test(m)) return { text: m };
-  if (!m || m === "null" || m === "undefined" || m === "{}") return { text: "the engine could not process this request" };
+  // Spaces sometimes fail transiently with no details (GPU hiccup); one retry usually succeeds.
+  if (!m || m === "null" || m === "undefined" || m === "{}") return { text: "the engine could not process this request", retry: true };
   return { text: m.slice(0, 160) };
 }
 async function runProvider(key, opts, token, onStep) {
