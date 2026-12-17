@@ -63,6 +63,7 @@ def providers():
         p.append(("gemini", "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", "gemini-2.0-flash",
                   {"Authorization": "Bearer " + os.environ["GEMINI_API_KEY"]}, True))
     # keyless, best-effort free endpoints (availability and quotas are outside our control)
+    p.append(("pollinations", "https://gen.pollinations.ai/v1/chat/completions", "openai-fast", {}, True))
     p.append(("pollinations", "https://text.pollinations.ai/openai", "openai", {}, True))
     p.append(("llm7", "https://api.llm7.io/v1/chat/completions", "gpt-oss:20b", {"Authorization": "Bearer unused"}, False))
     p.append(("llm7", "https://api.llm7.io/v1/chat/completions", "mistral-Nemo-Instruct-2407", {"Authorization": "Bearer unused"}, False))
