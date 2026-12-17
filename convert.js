@@ -99,9 +99,31 @@ export function wavFromChannels(channels, sr) {
   for (let i = 0; i < n; i++) for (let c = 0; c < nc; c++) { const s = Math.max(-1, Math.min(1, channels[c][i])); v.setInt16(o, s < 0 ? s * 0x8000 : s * 0x7fff, true); o += 2; }
   return new Blob([buf], { type: "audio/wav" });
 }
-export async function decodeNative(blob) {
-  const ac = new (window.AudioContext || window.webkitAudioContext)();
-  try { return await ac.decodeAudioData(await blob.arrayBuffer()); } finally { ac.close(); }
+// Web Audio decode that never hangs: supports the old callback form (older iOS Safari) and gives up after 25 s
+// (some Safari versions never call back for formats they cannot read), so callers can fall back to ffmpeg.wasm.
+let sharedAC = null;
+function audioCtx() {
+  // iOS Safari allows only a few AudioContexts per page, so reuse one (decoding works even while it is suspended).
+  if (!sharedAC || sharedAC.state === "closed") sharedAC = new (window.AudioContext || window.webkitAudioContext)();
+  return sharedAC;
+}
+export async function decodeNative(blob, timeoutMs = 25000) {
+  const buf = await blob.arrayBuffer();
+  const ac = audioCtx();
+  return await new Promise((res, rej) => {
+    let done = false; const ok = (d) => { if (!done) { done = true; clearTimeout(t); res(d); } }, no = (e) => { if (!done) { done = true; clearTimeout(t); rej(e || new Error("decode failed")); } };
+    const t = setTimeout(() => no(new Error("decode timed out")), timeoutMs);
+    try { const p = ac.decodeAudioData(buf, ok, no); if (p && p.then) p.then(ok, no); } catch (e) { no(e); }
+  });
+}
+// Decode any browser-readable blob to mono Float32 samples at sample rate sr.
+export async function decodeToMono(blob, sr) {
+  const d = await decodeNative(blob);
+  const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  const off = new OAC(1, Math.max(1, Math.round(d.duration * sr)), sr);
+  const src = off.createBufferSource(); src.buffer = d; src.connect(off.destination); src.start(0);
+  const r = await off.startRendering();
+  return r.getChannelData(0);
 }
 async function toWavNative(blob) {
   const d = await decodeNative(blob);
@@ -151,7 +173,8 @@ export async function fileToMonoWav(file, { sampleRate = 24000, maxSeconds = 30,
 }
 async function resampleMono(decoded, sr, maxSeconds) {
   const keep = Math.min(decoded.duration, maxSeconds);
-  const off = new OfflineAudioContext(1, Math.max(1, Math.round(keep * sr)), sr);
+  const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  const off = new OAC(1, Math.max(1, Math.round(keep * sr)), sr);
   const src = off.createBufferSource(); src.buffer = decoded; src.connect(off.destination); src.start(0);
   const r = await off.startRendering();
   return wavFromChannels([r.getChannelData(0)], sr);

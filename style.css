@@ -62,3 +62,8 @@ footer a{color:#a5b4fc}
 .fmtpick{font-size:.85rem;color:var(--mut);margin-right:8px}
 .fmtsel{width:auto!important;display:inline-block;padding:3px 6px!important;font-size:.85rem;margin-left:4px}
 .fmtmsg{font-size:.8rem;color:var(--mut);margin-left:8px}.fmtmsg.err{color:#fca5a5}
+
+.scriptbox{margin:6px 0 10px;padding:10px 12px;border:1px dashed var(--line,#cbd5e1);border-radius:10px;background:rgba(99,102,241,.06)}
+.scriptbox .script{font-size:1.05rem;line-height:1.6;margin:6px 0 0}
+.scriptbox[hidden]{display:none}
+@media (max-width:600px){#clone-panel .actions{flex-wrap:wrap}#clone-panel .actions .primary{width:100%}#c-status{display:block;width:100%;margin-top:6px}#clone-panel .meta{flex-wrap:wrap;gap:6px}}
