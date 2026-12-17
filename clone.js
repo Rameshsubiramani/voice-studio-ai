@@ -357,10 +357,11 @@ export function initClone() {
   $("c-record").addEventListener("click", toggleRecord);
   $("c-file").addEventListener("change", (e) => { const f = e.target.files[0]; if (f) setReference(f, f.name, false); e.target.value = ""; });
   $("c-consent").addEventListener("change", updateButtons);
-  $("c-text").addEventListener("input", () => { const d = detectLang($("c-text").value); if (d && d !== sel.value && !(d === "hi" && sel.value === "mr")) sel.value = d; updateButtons(); });
+  $("c-text").addEventListener("input", () => { const d = detectLang($("c-text").value); if (d && d !== sel.value && !(d === "hi" && sel.value === "mr")) { sel.value = d; syncRead(); } updateButtons(); });
   $("c-readmode").addEventListener("change", showScript);
-  rl.addEventListener("change", showScript);
-  sel.addEventListener("change", () => { if (!ref) { rl.value = sel.value; showScript(); } });
+  let readTouched = false; const syncRead = () => { if (!readTouched && !ref) { rl.value = sel.value; showScript(); } };
+  rl.addEventListener("change", () => { readTouched = true; showScript(); });
+  sel.addEventListener("change", syncRead);
   $("c-generate").addEventListener("click", generate);
   $("c-text").removeAttribute("maxlength");
   attachFormatPicker($("c-download"), "wav", "cloned-voice");
